@@ -12,6 +12,8 @@ RUN dnf install -y \
     gdb \
     file \
     binutils \
+    glibc-static \
+    libstdc++-static \
     && dnf clean all
 
 # Create a non-root user

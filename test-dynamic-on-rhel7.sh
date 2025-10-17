@@ -1,15 +1,15 @@
 #!/bin/bash
 
-# Test script to run RHEL 7 container and verify binary incompatibility
+# Test script for dynamically-linked binaries on RHEL 7
 # Run this from your HOST machine (not inside devcontainer)
 
 set -e
 
 BUILD_DIR="build/naive"
-CONTAINER_NAME="rhel7-test-$(date +%s)"
+CONTAINER_NAME="rhel7-test-dynamic-$(date +%s)"
 
 echo "============================================"
-echo "Testing binaries on RHEL 7 (CentOS 7)"
+echo "Testing dynamic binaries on RHEL 7 (CentOS 7)"
 echo "============================================"
 echo
 
