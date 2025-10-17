@@ -1,3 +1,17 @@
+# Stage 1: Extract RHEL 7 sysroot
+FROM centos:7 AS rhel7-sysroot
+
+# CentOS 7 is EOL, update repos to vault.centos.org
+RUN sed -i 's/mirrorlist/#mirrorlist/g' /etc/yum.repos.d/CentOS-* && \
+    sed -i 's|#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g' /etc/yum.repos.d/CentOS-*
+
+# Install development packages to get headers and libraries
+RUN yum install -y \
+    glibc-devel \
+    libstdc++-devel \
+    && yum clean all
+
+# Stage 2: Build environment
 FROM redhat/ubi9:latest
 
 # Install development tools
@@ -15,6 +29,11 @@ RUN dnf install -y \
     glibc-static \
     libstdc++-static \
     && dnf clean all
+
+# Copy RHEL 7 sysroot from stage 1
+COPY --from=rhel7-sysroot /lib64 /opt/rhel7-sysroot/lib64
+COPY --from=rhel7-sysroot /usr/lib64 /opt/rhel7-sysroot/usr/lib64
+COPY --from=rhel7-sysroot /usr/include /opt/rhel7-sysroot/usr/include
 
 # Create a non-root user
 ARG USERNAME=vscode
