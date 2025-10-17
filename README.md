@@ -138,9 +138,10 @@ Cross-compiled binaries use:
 
 ### Binary Sizes
 
-- Naive build: ~20KB (but doesn't work on RHEL 7)
-- Static build: ~2MB (works, but large)
-- Cross-compiled: ~20KB (works on RHEL 7!) ✓
+- Naive build: 42-65KB (but doesn't work on RHEL 7)
+- Static build (fully static): ~2.4MB (works, but large)
+- Static build (partial): ~1.4MB (still doesn't work on RHEL 7)
+- Cross-compiled: 42-49KB (works on RHEL 7!) ✓
 
 ### Linking Speed
 
