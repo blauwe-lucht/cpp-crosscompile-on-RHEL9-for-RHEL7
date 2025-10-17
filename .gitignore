@@ -83,3 +83,6 @@ Thumbs.db
 *.zip
 *.rpm
 *.deb
+
+# Claude files
+.claude

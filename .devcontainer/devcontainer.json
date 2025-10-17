@@ -4,10 +4,6 @@
   "service": "build-rhel9",
   "workspaceFolder": "/workspace",
 
-  "mounts": [
-    "source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"
-  ],
-
   "customizations": {
     "vscode": {
       "extensions": [

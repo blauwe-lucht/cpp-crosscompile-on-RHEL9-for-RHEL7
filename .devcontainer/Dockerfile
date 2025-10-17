@@ -1,6 +1,6 @@
 FROM redhat/ubi9:latest
 
-# Install development tools and Docker CLI
+# Install development tools
 RUN dnf install -y \
     gcc-c++ \
     clang \
@@ -12,7 +12,6 @@ RUN dnf install -y \
     gdb \
     file \
     binutils \
-    docker \
     && dnf clean all
 
 # Create a non-root user
@@ -24,8 +23,10 @@ RUN groupadd --gid $USER_GID $USERNAME \
     && useradd --uid $USER_UID --gid $USER_GID -m $USERNAME \
     && dnf install -y sudo \
     && echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
-    && chmod 0440 /etc/sudoers.d/$USERNAME \
-    && usermod -aG docker $USERNAME 2>/dev/null || true
+    && chmod 0440 /etc/sudoers.d/$USERNAME
+
+# Add shell alias for ll
+RUN echo "alias ll='ls -al --color=auto'" >> /home/$USERNAME/.bashrc
 
 USER $USERNAME
 WORKDIR /workspace

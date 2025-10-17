@@ -1,15 +1,12 @@
 #!/bin/bash
 
-# This script tests the built binaries on RHEL 7 (CentOS 7)
-# to demonstrate the incompatibility problem
-#
-# NOTE: This script uses Docker to run a RHEL 7 container.
-# When running from inside the devcontainer, it uses the host's Docker daemon
-# via the mounted Docker socket (/var/run/docker.sock)
+# Test script to run RHEL 7 container and verify binary incompatibility
+# Run this from your HOST machine (not inside devcontainer)
 
 set -e
 
 BUILD_DIR="build/naive"
+CONTAINER_NAME="rhel7-test-$(date +%s)"
 
 echo "============================================"
 echo "Testing binaries on RHEL 7 (CentOS 7)"
@@ -17,27 +14,30 @@ echo "============================================"
 echo
 
 if [ ! -d "$BUILD_DIR" ]; then
-    echo "Error: Build directory not found. Run ./build-naive.sh first"
+    echo "Error: Build directory not found."
+    echo "First run ./build-naive.sh inside the devcontainer"
     exit 1
 fi
 
-# Determine the correct path for docker-compose.yml
-if [ -f ".devcontainer/docker-compose.yml" ]; then
-    COMPOSE_FILE=".devcontainer/docker-compose.yml"
-elif [ -f "../.devcontainer/docker-compose.yml" ]; then
-    COMPOSE_FILE="../.devcontainer/docker-compose.yml"
-else
-    echo "Error: Cannot find docker-compose.yml"
-    exit 1
-fi
+# Get absolute path to workspace
+WORKSPACE_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Start the RHEL 7 container with docker compose
-echo "Starting RHEL 7 test container..."
-docker compose -f "$COMPOSE_FILE" --profile testing up -d runtime-rhel7
+echo "Starting RHEL 7 container..."
+docker run -d --name "$CONTAINER_NAME" \
+    -v "$WORKSPACE_PATH:/workspace:ro" \
+    centos:7 \
+    sleep 300
+
+echo "Container started: $CONTAINER_NAME"
 echo
 
-# Wait for container to be ready
-sleep 2
+# Cleanup on exit
+cleanup() {
+    echo
+    echo "Cleaning up container..."
+    docker rm -f "$CONTAINER_NAME" > /dev/null 2>&1 || true
+}
+trap cleanup EXIT
 
 echo "Testing binaries in RHEL 7 environment..."
 echo
@@ -49,31 +49,23 @@ for binary in "$BUILD_DIR"/app-*; do
     echo "Testing: $binary_name"
     echo "----------------------------------------"
 
-    # Show glibc version in RHEL 7 container
+    # Show glibc version once
     if [ "$binary_name" == "$(basename $(ls $BUILD_DIR/app-* | head -1))" ]; then
         echo "RHEL 7 glibc version:"
-        docker compose -f "$COMPOSE_FILE" exec -T runtime-rhel7 \
-            rpm -q glibc | sed 's/^/  /'
+        docker exec "$CONTAINER_NAME" rpm -q glibc | sed 's/^/  /'
         echo
     fi
 
     echo "Attempting to run $binary_name:"
-    if docker compose -f "$COMPOSE_FILE" exec -T runtime-rhel7 \
-        /workspace/"$binary" 2>&1; then
+    if docker exec "$CONTAINER_NAME" /workspace/"$binary" 2>&1; then
         echo "  ✓ SUCCESS: Binary ran on RHEL 7!"
     else
         echo "  ✗ FAILED: Binary is incompatible with RHEL 7"
-        echo
-        echo "  Expected error: version 'GLIBC_X.XX' not found"
-        echo "  This proves the incompatibility problem!"
+        echo "  (This is expected - proves the incompatibility problem!)"
     fi
     echo
 done
 
 echo "============================================"
-echo "Cleaning up..."
-echo "============================================"
-docker compose -f "$COMPOSE_FILE" --profile testing down
-
-echo
 echo "Test complete!"
+echo "============================================"

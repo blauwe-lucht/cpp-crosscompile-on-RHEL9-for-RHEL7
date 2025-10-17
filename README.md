@@ -20,9 +20,8 @@ When you build a C++11 binary on RHEL 9 using default settings, it will **not ru
 │   └── Dockerfile          # RHEL 9 build environment
 ├── src/
 │   └── main.cpp            # Sample C++11 application
-├── build-naive.sh          # Build script demonstrating the problem
-├── test-on-rhel7.sh        # Test script using docker-compose
-└── test-on-rhel7-simple.sh # Simplified test script (standalone)
+├── build-naive.sh          # Build script (run in devcontainer)
+└── test-on-rhel7.sh        # Test script (run on host)
 ```
 
 ## Getting Started
@@ -33,57 +32,38 @@ When you build a C++11 binary on RHEL 9 using default settings, it will **not ru
 2. When prompted, click "Reopen in Container" (or use Command Palette: "Dev Containers: Reopen in Container")
 3. VS Code will build the RHEL 9 development environment
 
-### 2. Build the Application (Demonstrating the Problem)
+### 2. Build the Application (in devcontainer)
 
-Inside the devcontainer, run:
+Inside the devcontainer terminal, run:
 
 ```bash
 ./build-naive.sh
 ```
 
+This builds the C++11 app with both g++/ld and clang++/lld, showing the glibc symbols required.
+
+### 3. Test on RHEL 7 (on host)
+
+Exit the devcontainer and run from your host machine:
+
+```bash
+./test-on-rhel7.sh
+```
+
 This script:
 
-- Builds the C++11 app with g++ using the default linker (ld)
-- Builds the C++11 app with clang++ using lld
-- Shows the glibc symbols required by each binary
+- Starts a RHEL 7 (CentOS 7) container
+- Attempts to run both binaries
+- Shows the incompatibility errors
+- Cleans up automatically
 
-Expected output shows both binaries require glibc > 2.17.
-
-### 3. Test on RHEL 7 (Proving the Incompatibility)
-
-**Option A - From inside devcontainer (recommended):**
-
-The devcontainer mounts the host's Docker socket, allowing you to run Docker commands:
-
-```bash
-./test-on-rhel7-simple.sh
-```
-
-**Option B - From host machine:**
-
-You can also run the test from your host (outside the devcontainer):
-
-```bash
-./test-on-rhel7-simple.sh
-```
-
-Both scripts:
-
-- Start a RHEL 7 (CentOS 7) container
-- Attempt to run both binaries
-- Show the glibc version error
-- Clean up automatically
-
-Expected result: Both binaries will **fail** with an error like:
+Expected result: Both binaries **fail** with errors like:
 
 ```text
 ./app-gcc-ld: /lib64/libc.so.6: version `GLIBC_2.XX' not found
 ```
 
 This proves that binaries built on RHEL 9 with default settings are incompatible with RHEL 7.
-
-**Note on Docker-in-Docker:**
-The devcontainer configuration mounts `/var/run/docker.sock` from the host, allowing Docker commands to run inside the container. This means containers started from within the devcontainer actually run on the host Docker daemon (sibling containers, not nested).
 
 ## What This Demonstrates
 
