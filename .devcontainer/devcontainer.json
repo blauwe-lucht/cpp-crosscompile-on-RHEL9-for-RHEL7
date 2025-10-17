@@ -1,0 +1,26 @@
+{
+  "name": "RHEL 9 C++ Build Environment",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "build-rhel9",
+  "workspaceFolder": "/workspace",
+
+  "mounts": [
+    "source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"
+  ],
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+
+  "postCreateCommand": "echo 'RHEL 9 build environment ready!'",
+
+  "remoteUser": "vscode"
+}
